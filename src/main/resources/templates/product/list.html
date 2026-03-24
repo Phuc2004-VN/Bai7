@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" 
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" 
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" 
+      layout:decorate="~{_layout}">
+<head>
+    <meta charset="UTF-8">
+</head>
+<body>
+    <div layout:fragment="content" class="container body-content">
+        <h2 class="mb-4">Danh sách sản phẩm</h2>
+        
+        <div sec:authorize="hasRole('ADMIN')">
+            <a th:href="@{/products/add}" class="btn btn-primary mb-3">Thêm sản phẩm mới</a>
+        </div>
+
+        <form th:action="@{/products}" method="get" class="row g-2 mb-4 bg-light p-3 rounded shadow-sm border">
+            <input type="hidden" name="keyword" th:value="${keyword}">
+            
+            <div class="col-md-4">
+                <label class="fw-bold text-muted small">Lọc theo danh mục</label>
+                <select name="categoryId" class="form-select border-info" onchange="this.form.submit()">
+                    <option value="">-- Tất cả danh mục --</option>
+                    <option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.name}" th:selected="${cat.id == categoryId}"></option>
+                </select>
+            </div>
+            
+            <div class="col-md-4">
+                <label class="fw-bold text-muted small">Sắp xếp theo giá</label>
+                <select name="sortBy" class="form-select border-info" onchange="this.form.submit()">
+                    <option value="">-- Sắp xếp mặc định --</option>
+                    <option value="price_asc" th:selected="${sortBy == 'price_asc'}">Giá: Thấp đến Cao</option>
+                    <option value="price_desc" th:selected="${sortBy == 'price_desc'}">Giá: Cao xuống Thấp</option>
+                </select>
+            </div>
+        </form>
+        <table class="table table-bordered table-striped table-hover align-middle">
+            <thead class="table-dark">
+                <tr class="text-center">
+                    <th scope="col">ID</th>
+                    <th scope="col">Tên sản phẩm</th>
+                    <th scope="col">Hình ảnh</th>
+                    <th scope="col">Giá (VNĐ)</th>
+                    <th scope="col">Danh mục</th>
+                    <th scope="col">Hành động</th>
+                </tr>
+            </thead>
+            <tbody class="text-center">
+                <tr th:each="product : ${products}">
+                    <th scope="row" th:text="${product.id}"></th>
+                    <td th:text="${product.name}" class="fw-bold"></td>
+                    <td>
+                        <img height="80" width="100" th:if="${product.image != null and !product.image.isEmpty()}" th:src="${product.image}" class="rounded" alt="Ảnh sản phẩm">
+                    </td>
+                    <td th:text="${product.price}"></td>
+                    <td th:text="${product.category != null ? product.category.name : 'Chưa có'}"></td>
+                    
+                    <td>
+                        <div sec:authorize="hasRole('USER')" style="display:inline-block; margin-right: 5px;">
+                            <a th:href="@{/cart/add/{id}(id=${product.id})}" class="btn btn-info btn-sm text-white fw-bold">Thêm vào giỏ</a>
+                        </div>
+                        
+                        <div sec:authorize="hasRole('ADMIN')" style="display:inline-block;">
+                            <form th:action="@{/products/edit/{id}(id=${product.id})}" method="get" style="display:inline;">
+                                <button type="submit" class="btn btn-warning btn-sm">Sửa</button>
+                            </form>
+                            <form th:action="@{/products/delete/{id}(id=${product.id})}" method="get" style="display:inline;" onsubmit="return confirm('Bạn có chắc chắn muốn xóa sản phẩm này?');">
+                                <button type="submit" class="btn btn-danger btn-sm">Xóa</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <div class="d-flex justify-content-center align-items-center mt-4 mb-4">
+            
+            <a th:if="${products.hasPrevious()}" 
+               th:href="@{/products(page=${products.number - 1}, keyword=${keyword}, categoryId=${categoryId}, sortBy=${sortBy})}" 
+               class="btn btn-outline-primary btn-sm me-4">Trước</a>
+            
+            <span class="fw-bold text-primary fs-5">
+                Trang <span th:text="${products.number + 1}"></span> / <span th:text="${products.totalPages}"></span>
+            </span>
+            
+            <a th:if="${products.hasNext()}" 
+               th:href="@{/products(page=${products.number + 1}, keyword=${keyword}, categoryId=${categoryId}, sortBy=${sortBy})}" 
+               class="btn btn-outline-primary btn-sm ms-4">Sau</a>
+               
+        </div>
+        </div>
+</body>
+</html>

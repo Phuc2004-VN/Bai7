@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{_layout}">
+<head><title>Giỏ hàng của bạn</title></head>
+<body>
+    <div layout:fragment="content" class="container mt-4">
+        <h2 class="mb-4 text-primary">🛒 Giỏ hàng của bạn</h2>
+        
+        <div th:if="${cartItems.isEmpty()}" class="alert alert-info">
+            Giỏ hàng của bạn đang trống. <a th:href="@{/products}" class="alert-link">Tiếp tục mua sắm</a>
+        </div>
+
+        <div th:if="${!cartItems.isEmpty()}">
+            <table class="table table-bordered table-hover align-middle shadow-sm">
+                <thead class="table-dark text-center">
+                    <tr>
+                        <th>Tên sản phẩm</th>
+                        <th>Hình ảnh</th>
+                        <th>Giá (VNĐ)</th>
+                        <th>Số lượng</th>
+                        <th>Thành tiền</th>
+                        <th>Hành động</th>
+                    </tr>
+                </thead>
+                <tbody class="text-center">
+                    <tr th:each="item : ${cartItems}">
+                        <td th:text="${item.name}" class="fw-bold"></td>
+                        <td>
+                            <img th:src="${item.image}" height="80" width="100" class="rounded" alt="Ảnh">
+                        </td>
+                        <td th:text="${item.price}"></td>
+                        
+                        <td>
+                            <form th:action="@{/cart/update}" method="post" class="d-flex justify-content-center">
+                                <input type="hidden" name="productId" th:value="${item.id}">
+                                <input type="number" name="quantity" th:value="${item.quantity}" min="1" class="form-control me-2 text-center" style="width: 80px;">
+                                <button type="submit" class="btn btn-sm btn-success">Cập nhật</button>
+                            </form>
+                        </td>
+                        
+                        <td th:text="${item.price * item.quantity}" class="text-danger fw-bold"></td>
+                        
+                        <td>
+                            <a th:href="@{/cart/remove/{id}(id=${item.id})}" class="btn btn-sm btn-danger">Xóa</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="d-flex justify-content-end align-items-center mt-3 p-3 bg-light border rounded">
+                <h4 class="me-4 mb-0">Tổng tiền: <span th:text="${total}" class="text-danger fw-bold"></span> VNĐ</h4>
+                <a th:href="@{/cart/clear}" class="btn btn-warning me-2" onclick="return confirm('Bạn có chắc muốn xóa sạch giỏ hàng?');">Xóa sạch</a>
+                <form th:action="@{/cart/checkout}" method="post" class="m-0">
+                    <button type="submit" class="btn btn-primary fw-bold" onclick="return confirm('Bạn xác nhận muốn chốt đơn hàng này?');">Thanh toán (Order)</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
